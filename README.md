@@ -85,3 +85,7 @@ Follow section 3 of [HOW_TO_USE.md](Electronics/esp32_code/HOW_TO_USE.md) with n
 - Never plug in or unplug a motor with the power on.
 - Press the stop button and unplug the machine before you reach in.
 - Use a 12 V adapter of 3 A at most, marked LPS or Class 2, with the 3 A fuse fitted.
+
+## License
+
+[MIT](LICENSE)
