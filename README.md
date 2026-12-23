@@ -1,0 +1,87 @@
+# Prize Bond Scanner
+
+A desktop machine that feeds prize bonds one at a time so a phone can read each serial number. It holds up to 500 bonds. An ESP32-S3 moves and counts them, and the phone controls it over Bluetooth.
+
+> **Status: design stage.** The machine has not been built yet, and feeding still needs a test with real bonds. There is no phone app yet. For now you control it from a Bluetooth test app.
+
+[Watch the full process animation](scanner_full_process.mp4) (88 seconds, 57 MB)
+
+![Rollers and bond sensor](Electronics/sensor_position_1.jpg)
+
+## How it works
+
+1. The lift raises the pile until the top bond reaches the pickup roller.
+2. The phone reads the serial number and sends `ADVANCE`.
+3. The pickup and feed rollers push the top bond out. A separation roller holds back a second one.
+4. The faster exit rollers pull the bond away, and the sensor counts it when it sees the gap behind it.
+5. The lift rises again, ready for the next bond.
+
+## What is in this repo
+
+| Path | Contents |
+|---|---|
+| [COMPONENTS_LIST.csv](COMPONENTS_LIST.csv) | Every part to buy or print, with print settings |
+| [STEP files](STEP%20files) | The whole machine (open and folded) and each printed part |
+| [Electronics](Electronics) | PCB, Gerbers, wiring diagram and board guide |
+| [Electronics/esp32_code](Electronics/esp32_code) | Firmware and its guide |
+
+## The board
+
+Single layer, 90 x 80 mm, 1.6 mm FR4. Parts go on the top and copper is on the bottom.
+
+| Top | Bottom copper |
+|---|---|
+| ![Board top](Electronics/board_top.png) | ![Board bottom copper](Electronics/board_bottom_copper.png) |
+
+## Build steps
+
+### 1. Get the parts
+
+Use [COMPONENTS_LIST.csv](COMPONENTS_LIST.csv). Buy the torque limiter first and measure it, because sizes differ.
+
+### 2. Print the plastic parts
+
+Print parts 01 to 21 from [STEP files](STEP%20files) in PETG. The walls and infill for each part are in the components list.
+
+### 3. Make the board
+
+- **Order it:** send [scanner_gerbers.zip](Electronics/scanner_gerbers.zip) to a factory. Ask for 1 layer, bottom copper, 1.6 mm, component side text.
+- **Make it yourself:** print the [copper](Electronics/print_copper_toner_transfer_1to1.pdf) at 100 %. The outline must measure 90 x 80 mm on paper.
+
+### 4. Solder and test the board
+
+Follow [PARTS_AND_ASSEMBLY.md](Electronics/PARTS_AND_ASSEMBLY.md). Test the 5 V supply **before** you fit the ESP32 and the motor drivers.
+
+### 5. Put the machine together
+
+There is no written mechanical guide yet. Use [00_whole_machine_open.step](STEP%20files/00_whole_machine_open.step) to see where each part goes. The components list says where the screws, shafts and belts are used.
+
+Fix the board to the rear panel with four M3 x 6 screws. Longer ones come through the panel.
+
+The bond sensor sits in the paper guide, facing up:
+
+![Bond sensor close up](Electronics/sensor_position_2_close.jpg)
+
+### 6. Wire it
+
+Follow the [wiring diagram](Electronics/wiring_diagram.pdf). Before you switch on:
+
+- Check + and - at the `12V IN` terminal. The board has no protection against reversed power.
+- Fit the drivers the right way round. A backwards driver is destroyed at power on.
+- Set each driver's current limit. Start near 0.1 V VREF and do not go above 0.35 V (0.7 A).
+
+### 7. Load the firmware
+
+1. Unplug the 12 V adapter before you connect USB.
+2. In [Config.h](Electronics/esp32_code/BondScanner/Config.h), change `PHONE_PIN` and set `BOND_LENGTH_MM` to your real bond. The PIN in this repo is public, so do not keep it.
+3. Upload `BondScanner.ino` from the Arduino IDE. The board settings are in [HOW_TO_USE.md](Electronics/esp32_code/HOW_TO_USE.md).
+
+### 8. Set up and try it
+
+Follow section 3 of [HOW_TO_USE.md](Electronics/esp32_code/HOW_TO_USE.md) with no bonds loaded and no hands inside. It checks the motor directions and the stop button, then calibrates the sensor. After that, try about ten old bonds.
+
+## Safety
+
+- Never plug in or unplug a motor with the power on.
+- Press the stop button and unplug the machine before you reach in.
+- Use a 12 V adapter of 3 A at most, marked LPS or Class 2, with the 3 A fuse fitted.
