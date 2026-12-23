@@ -4,6 +4,8 @@ A desktop machine that feeds prize bonds one at a time so a phone can read each 
 
 > **Status: design stage.** The machine has not been built yet, and feeding still needs a test with real bonds. There is no phone app yet. For now you control it from a Bluetooth test app.
 
+[Read the full documentation](Prize%20bond%20scanner%20documentation.pdf) (PDF, 19 pages)
+
 [Watch the full process animation](scanner_full_process.mp4) (88 seconds, 57 MB)
 
 ![Rollers and bond sensor](Electronics/sensor_position_1.jpg)
@@ -20,6 +22,7 @@ A desktop machine that feeds prize bonds one at a time so a phone can read each 
 
 | Path | Contents |
 |---|---|
+| [Documentation](Prize%20bond%20scanner%20documentation.pdf) | Design, parts, assembly, use and troubleshooting |
 | [COMPONENTS_LIST.csv](COMPONENTS_LIST.csv) | Every part to buy or print, with print settings |
 | [STEP files](STEP%20files) | The whole machine (open and folded) and each printed part |
 | [Electronics](Electronics) | PCB, Gerbers, wiring diagram and board guide |
@@ -41,6 +44,8 @@ Use [COMPONENTS_LIST.csv](COMPONENTS_LIST.csv). Buy the torque limiter first and
 
 ### 2. Print the plastic parts
 
+Measure a real bond and a loose pile of 500 first. The body is sized for 160 x 100 mm bonds in a pile about 80 mm tall, and both sizes are guesses. If yours differ, change the design before you print.
+
 Print parts 01 to 21 from [STEP files](STEP%20files) in PETG. The walls and infill for each part are in the components list.
 
 ### 3. Make the board
@@ -54,7 +59,7 @@ Follow [PARTS_AND_ASSEMBLY.md](Electronics/PARTS_AND_ASSEMBLY.md). Test the 5 V 
 
 ### 5. Put the machine together
 
-There is no written mechanical guide yet. Use [00_whole_machine_open.step](STEP%20files/00_whole_machine_open.step) to see where each part goes. The components list says where the screws, shafts and belts are used.
+Follow "Building it" in the [documentation](Prize%20bond%20scanner%20documentation.pdf), from page 12. It covers the lift, the roller unit and the final assembly. Use [00_whole_machine_open.step](STEP%20files/00_whole_machine_open.step) to see where each part goes.
 
 Fix the board to the rear panel with four M3 x 6 screws. Longer ones come through the panel.
 
