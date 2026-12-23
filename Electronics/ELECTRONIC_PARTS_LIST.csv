@@ -1,0 +1,26 @@
+﻿Group,Part,Quantity,Used for / notes
+Electronics,ESP32-S3-DevKitC-1 N16R8,1,Main controller
+Electronics,DRV8825 stepper driver module with heatsink,2,Lift and feed motors
+Electronics,17HS4023 slim NEMA 17 stepper motor,2,"23.8 mm body, 5 mm shaft. Set to 0.7 A at most"
+Electronics,TCRT5000 reflective sensor,1,Counts the bonds
+Electronics,"Small lever microswitch, 20 x 10 x 6 mm, holes 9.5 mm apart",2,Top and bottom of the lift. Needs a normally closed contact
+Electronics,"Emergency stop button, latching, 16 mm hole, normally closed, 5 A or more at 12 V DC",1,"With nut and contacts, up to 50 mm deep"
+Electronics,"12 V, 3 A power adapter, round plug",1,"With a safety mark, and LPS or Class 2 on the label. Not more than 3 A"
+Electronics,Round power jack for an 8 mm hole,1,Must match the adapter's plug
+Electronics,Rocker switch for a 19 x 13 mm opening,1,Main power. Rated 3 A or more at 12 V DC
+Electronics,Inline fuse holder with 3 A fuse,1,Right after the power jack
+Circuit board parts,"Single-layer circuit board, 90 x 80 x 1.6 mm FR4",1,Make it yourself or order with scanner_gerbers.zip
+Circuit board parts,"R-78E5.0-1.0 converter, 5 V 1 A",1,PS1
+Circuit board parts,1N5819 Schottky diode,1,D1
+Circuit board parts,"100 uF 35 V electrolytic capacitor, 8 mm wide",3,"C1, C2, C3"
+Circuit board parts,100 nF ceramic capacitor,1,C4
+Circuit board parts,"10 k resistor, 1/4 W",6,"R1, R2, R3, R4, R6, R8"
+Circuit board parts,"270 ohm resistor, 1/4 W",1,R5
+Circuit board parts,"33 k resistor, 1/4 W",1,R7
+Circuit board parts,"Female header, 1 x 22, 2.54 mm",2,Socket for the ESP32
+Circuit board parts,"Female header, 1 x 8, 2.54 mm",4,Sockets for the drivers
+Circuit board parts,"Screw terminal, 2-way, 5.08 mm",2,"12 V in, stop button"
+Circuit board parts,"JST XH 4-pin connector, board part and plug",2,Motors
+Circuit board parts,"JST XH 2-pin connector, board part and plug",2,Lever switches
+Circuit board parts,"JST XH 3-pin connector, board part and plug",1,Bond sensor
+Circuit board parts,"Wire link, insulated, 0.6 mm wire",5,W1 to W5
