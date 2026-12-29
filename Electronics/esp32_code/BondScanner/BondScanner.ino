@@ -6,6 +6,7 @@
 #include <BLEServer.h>
 #include <BLEUtils.h>
 #include <Preferences.h>
+#include <driver/pulse_cnt.h>
 #include "Config.h"
 #include "Scanner.h"
 
@@ -23,19 +24,48 @@ BLEServer* server = nullptr;
 volatile bool connected = false, advertiseAgain = false;
 volatile unsigned long leftAt = 0;
 
+pcnt_unit_handle_t encoder[3];                 // the ESP32 counts the encoder edges by itself
+
+// Counts all four edges of an encoder's A and B signals
+void countEncoder(Motor m, int a, int b) {
+  pcnt_unit_config_t u = {}; u.low_limit = -30000; u.high_limit = 30000; u.flags.accum_count = 1;
+  ESP_ERROR_CHECK(pcnt_new_unit(&u, &encoder[m]));
+  pcnt_glitch_filter_config_t f = {}; f.max_glitch_ns = 1000;
+  ESP_ERROR_CHECK(pcnt_unit_set_glitch_filter(encoder[m], &f));
+  for (int k = 0; k < 2; k++) {
+    pcnt_chan_config_t c = {}; c.edge_gpio_num = k ? b : a; c.level_gpio_num = k ? a : b;
+    pcnt_channel_handle_t h; ESP_ERROR_CHECK(pcnt_new_channel(encoder[m], &c, &h));
+    pcnt_channel_set_edge_action(h, k ? PCNT_CHANNEL_EDGE_ACTION_INCREASE : PCNT_CHANNEL_EDGE_ACTION_DECREASE,
+                                    k ? PCNT_CHANNEL_EDGE_ACTION_DECREASE : PCNT_CHANNEL_EDGE_ACTION_INCREASE);
+    pcnt_channel_set_level_action(h, PCNT_CHANNEL_LEVEL_ACTION_KEEP, PCNT_CHANNEL_LEVEL_ACTION_INVERSE);
+  }
+  pcnt_unit_add_watch_point(encoder[m], u.low_limit); pcnt_unit_add_watch_point(encoder[m], u.high_limit);   // needed to count past the limits
+  pcnt_unit_enable(encoder[m]); pcnt_unit_clear_count(encoder[m]); pcnt_unit_start(encoder[m]);
+}
+
 // ---------- the small functions Scanner.h needs ----------
 namespace hal {
   unsigned long us() { return micros(); }
   void waitUntil(unsigned long t) { while ((long)(t - micros()) > 0) {} }
-  void step(Motor m) {
-    int p = m == LIFT ? PIN_LIFT_STEP : PIN_FEED_STEP;
-    digitalWrite(p, HIGH); delayMicroseconds(3); digitalWrite(p, LOW);
+  void liftStep() { digitalWrite(PIN_LIFT_STEP, HIGH); delayMicroseconds(3); digitalWrite(PIN_LIFT_STEP, LOW); }
+  void liftDir(bool up) { digitalWrite(PIN_LIFT_DIR, up ? LIFT_UP_LEVEL : !LIFT_UP_LEVEL); }
+  void liftOn(bool on) { digitalWrite(PIN_LIFT_EN, on ? LOW : HIGH); }
+
+  // TB6612FNG with PWMA, PWMB and STBY tied to 3.3 V. One input high: turn. Both high: brake. Both low: no current.
+  static void motorPins(Motor m, int in1, int in2) {
+    ledcWrite(m == FORWARD ? PIN_FWD_IN1 : PIN_REV_IN1, in1);
+    ledcWrite(m == FORWARD ? PIN_FWD_IN2 : PIN_REV_IN2, in2);
   }
-  void setDir(Motor m, bool forward) {
-    int level = m == LIFT ? LIFT_UP_LEVEL : FEED_OUT_LEVEL;
-    digitalWrite(m == LIFT ? PIN_LIFT_DIR : PIN_FEED_DIR, forward ? level : !level);
+  void drive(Motor m, float power) {
+    if (m == FORWARD ? FLIP_FORWARD_MOTOR : FLIP_REVERSE_MOTOR) power = -power;
+    int off = 1023 - (int)(1023 * fabsf(power));   // turns part of the time and brakes the rest, for an even speed
+    if (power >= 0) motorPins(m, 1023, off); else motorPins(m, off, 1023);
   }
-  void enable(Motor m, bool on) { digitalWrite(m == LIFT ? PIN_LIFT_EN : PIN_FEED_EN, on ? LOW : HIGH); }
+  void rest(Motor m) { motorPins(m, 0, 0); }
+  long counts(Motor m) {
+    int n = 0; pcnt_unit_get_count(encoder[m], &n);
+    return (m == FORWARD ? FLIP_FORWARD_ENCODER : FLIP_REVERSE_ENCODER) ? -n : n;
+  }
   void pauseMs(int ms) { delay(ms); }
   bool topPressed() { return digitalRead(PIN_TOP_SW); }
   bool bottomPressed() { return digitalRead(PIN_BOTTOM_SW); }
@@ -45,6 +75,9 @@ namespace hal {
     Line l; strlcpy(l.text, text, sizeof l.text); xQueueSend(outbox, &l, 0);
   }
   void saveCal(int e, int p) { memory.putInt("empty", e); memory.putInt("paper", p); }
+  void lamp(bool on) { digitalWrite(PIN_LAMP, on); }
+  int lightMv() { return analogReadMilliVolts(PIN_LIGHT); }
+  void saveLight(const uint16_t* oneBond, int n) { memory.putBytes("light", oneBond, n * sizeof(uint16_t)); }
 }
 
 // ---------- commands from the phone ----------
@@ -76,15 +109,23 @@ void sendTask(void*) {                         // sends messages on the other pr
 
 void setup() {
   // Motors off first
-  for (int p : {PIN_LIFT_EN, PIN_FEED_EN}) { digitalWrite(p, HIGH); pinMode(p, OUTPUT); digitalWrite(p, HIGH); }
-  for (int p : {PIN_LIFT_DIR, PIN_LIFT_STEP, PIN_FEED_DIR, PIN_FEED_STEP}) { pinMode(p, OUTPUT); digitalWrite(p, LOW); }
+  digitalWrite(PIN_LIFT_EN, HIGH); pinMode(PIN_LIFT_EN, OUTPUT); digitalWrite(PIN_LIFT_EN, HIGH);
+  for (int p : {PIN_LIFT_DIR, PIN_LIFT_STEP}) { pinMode(p, OUTPUT); digitalWrite(p, LOW); }
+  for (int p : {PIN_FWD_IN1, PIN_FWD_IN2, PIN_REV_IN1, PIN_REV_IN2}) { ledcAttach(p, 20000, 10); ledcWrite(p, 0); }
+  countEncoder(FORWARD, PIN_FWD_ENC_A, PIN_FWD_ENC_B);
+  countEncoder(REVERSE, PIN_REV_ENC_A, PIN_REV_ENC_B);
   for (int p : {PIN_TOP_SW, PIN_BOTTOM_SW, PIN_STOP}) pinMode(p, INPUT);   // resistors are on the board
+  pinMode(PIN_LAMP, OUTPUT); digitalWrite(PIN_LAMP, LOW);
+  pinMode(PIN_LIGHT_POWER, OUTPUT); digitalWrite(PIN_LIGHT_POWER, HIGH);
   analogSetPinAttenuation(PIN_BOND, ADC_11db);
+  analogSetPinAttenuation(PIN_LIGHT, ADC_11db);
 
   Serial.begin(115200);
   jobs = xQueueCreate(2, sizeof(Line)); outbox = xQueueCreate(24, sizeof(Line));
   memory.begin("scanner", false);
-  scanner.begin(memory.getInt("empty", 0), memory.getInt("paper", 0));
+  uint16_t oneBond[Scanner::CELLS] = {};         // stays 0 until the machine has learned
+  if (memory.getBytesLength("light") == sizeof oneBond) memory.getBytes("light", oneBond, sizeof oneBond);
+  scanner.begin(memory.getInt("empty", 0), memory.getInt("paper", 0), oneBond);
 
   BLEDevice::init(BLE_NAME);
   server = BLEDevice::createServer(); server->setCallbacks(new Link());
