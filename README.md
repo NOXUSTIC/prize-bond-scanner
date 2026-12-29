@@ -4,19 +4,24 @@ A desktop machine that feeds prize bonds one at a time so a phone can read each 
 
 > **Status: design stage.** The machine has not been built yet, and feeding still needs a test with real bonds. There is no phone app yet. For now you control it from a Bluetooth test app.
 
-[Read the full documentation](Prize%20bond%20scanner%20documentation.pdf) (PDF, 19 pages)
+[Read the full documentation](Prize%20bond%20scanner%20documentation.pdf) (PDF, 18 pages)
 
-[Watch the full process animation](scanner_full_process.mp4) (88 seconds, 57 MB)
+[Watch the full process animation](scanner_full_process.mp4) (105 seconds, 59 MB). It still shows the older machine, with five rollers and one lift screw.
 
-![Rollers and bond sensor](Electronics/sensor_position_1.jpg)
+![The three-roller feeder](Electronics/three_roller_feeder.png)
 
 ## How it works
 
-1. The lift raises the pile until the top bond reaches the pickup roller.
+1. The lift raises the pile until the top bond reaches the pickup roller. One motor and one belt turn two lead screws, one on each side.
 2. The phone reads the serial number and sends `ADVANCE`.
-3. The pickup and feed rollers push the top bond out. A separation roller holds back a second one.
-4. The faster exit rollers pull the bond away, and the sensor counts it when it sees the gap behind it.
-5. The lift rises again, ready for the next bond.
+3. The pickup and forward rollers push the top bond out. A lower roller turns backwards and pushes a second bond back. A torque limiter lets it give way to a single bond.
+4. If two still come together, a light detector is meant to notice it. The forward roller then holds the first bond, and the lower roller pulls the second one back until it no longer touches it. If that fails, nothing is counted, both bonds go back and the machine tries again slower, up to three times.
+5. The sensor counts the bond when it sees the gap behind it, and two rubber rings push it into the tray.
+6. The lift rises again, ready for the next bond.
+
+Each roller grips the bonds with six rubber O-rings that sit in grooves.
+
+![The lift with two screws](Electronics/two_screw_lift.png)
 
 ## What is in this repo
 
@@ -40,13 +45,13 @@ Single layer, 90 x 80 mm, 1.6 mm FR4. Parts go on the top and copper is on the b
 
 ### 1. Get the parts
 
-Use [COMPONENTS_LIST.csv](COMPONENTS_LIST.csv). Buy the torque limiter first and measure it, because sizes differ.
+Use [COMPONENTS_LIST.csv](COMPONENTS_LIST.csv). Buy the torque limiter first and measure it, because sizes differ. The two T8 lead screws must move **2 mm per turn**. The common 8 mm type looks the same but does not work.
 
 ### 2. Print the plastic parts
 
 Measure a real bond and a loose pile of 500 first. The body is sized for 160 x 100 mm bonds in a pile about 80 mm tall, and both sizes are guesses. If yours differ, change the design before you print.
 
-Print parts 01 to 21 from [STEP files](STEP%20files) in PETG. The walls and infill for each part are in the components list.
+Print parts 01 to 22 from [STEP files](STEP%20files) in PETG. The walls and infill for each part are in the components list.
 
 ### 3. Make the board
 
@@ -59,7 +64,7 @@ Follow [PARTS_AND_ASSEMBLY.md](Electronics/PARTS_AND_ASSEMBLY.md). Test the 5 V 
 
 ### 5. Put the machine together
 
-Follow "Building it" in the [documentation](Prize%20bond%20scanner%20documentation.pdf), from page 12. It covers the lift, the roller unit and the final assembly. Use [00_whole_machine_open.step](STEP%20files/00_whole_machine_open.step) to see where each part goes.
+Follow "Building it" in the [documentation](Prize%20bond%20scanner%20documentation.pdf), from page 11. It covers the lift, the roller unit and the final assembly. Both lift nuts must sit at the same height, so that the plate is level. Use [00_whole_machine_open.step](STEP%20files/00_whole_machine_open.step) to see where each part goes.
 
 Fix the board to the rear panel with four M3 x 6 screws. Longer ones come through the panel.
 
@@ -67,13 +72,18 @@ The bond sensor sits in the paper guide, facing up:
 
 ![Bond sensor close up](Electronics/sensor_position_2_close.jpg)
 
+The two-bond detector shines infrared light through each bond:
+
+![Two-bond detector](Electronics/sensor_position_3_two_bond_detector.png)
+
 ### 6. Wire it
 
 Follow the [wiring diagram](Electronics/wiring_diagram.pdf). Before you switch on:
 
 - Check + and - at the `12V IN` terminal. The board has no protection against reversed power.
-- Fit the drivers the right way round. A backwards driver is destroyed at power on.
-- Set each driver's current limit. Start near 0.1 V VREF and do not go above 0.35 V (0.7 A).
+- Label the FORWARD and REVERSE motor plugs. Their pins are in a different order.
+- Fit both driver modules the right way round. A backwards one is destroyed at power on.
+- Set the lift driver's current limit. Start near 0.1 V VREF and do not go above 0.35 V (0.7 A).
 
 ### 7. Load the firmware
 
@@ -83,7 +93,7 @@ Follow the [wiring diagram](Electronics/wiring_diagram.pdf). Before you switch o
 
 ### 8. Set up and try it
 
-Follow section 3 of [HOW_TO_USE.md](Electronics/esp32_code/HOW_TO_USE.md) with no bonds loaded and no hands inside. It checks the motor directions and the stop button, then calibrates the sensor. After that, try about ten old bonds.
+Follow section 3 of [HOW_TO_USE.md](Electronics/esp32_code/HOW_TO_USE.md) with no bonds loaded and no hands inside. It checks the motor directions and the stop button, then calibrates both sensors. After that, try about ten old bonds, then at least ten pairs on purpose. You should see `PULL` when a pair comes. Every pair must end with one counted bond in the tray, or with `ERROR DOUBLE` and none.
 
 ## Safety
 
