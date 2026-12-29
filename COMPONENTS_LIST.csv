@@ -1,8 +1,12 @@
 ﻿Group,Part,Quantity,Used for / notes
 Electronics,ESP32-S3-DevKitC-1 N16R8,1,Main controller
-Electronics,DRV8825 stepper driver module with heatsink,2,Lift and feed motors
-Electronics,17HS4023 slim NEMA 17 stepper motor,2,"23.8 mm body, 5 mm shaft. Set to 0.7 A at most"
+Electronics,DRV8825 stepper driver module with heatsink,1,Lift motor
+Electronics,"TB6612FNG dual motor driver module, SparkFun type, 20 x 20 mm",1,Both N20 motors. The pin order must match the board. Other makes may differ
+Electronics,17HS4023 slim NEMA 17 stepper motor,1,"Lift. 23.8 mm body, 5 mm shaft. Set to 0.7 A at most"
+Electronics,"N20 gear motor with encoder, 12 V, 200 rpm, 1:150, 3 mm D-shaft",2,"1 forward, 1 reverse. 7 pulses per motor turn. Waveshare DCGM-N20-12V-EN-200RPM fits these numbers"
 Electronics,TCRT5000 reflective sensor,1,Counts the bonds
+Electronics,"Infrared LED, 5 mm, 940 nm, such as IR333-A",1,"Two-bond detector, below the bond"
+Electronics,"Infrared phototransistor, 5 mm, 940 nm, black, such as PT333-3B",1,"Two-bond detector, above the bond. Not a photodiode, which looks the same"
 Electronics,"Small lever microswitch, 20 x 10 x 6 mm, holes 9.5 mm apart",2,Top and bottom of the lift. Needs a normally closed contact
 Electronics,"Emergency stop button, latching, 16 mm hole, normally closed, 5 A or more at 12 V DC",1,"With nut and contacts, up to 50 mm deep"
 Electronics,"12 V, 3 A power adapter, round plug",1,"With a safety mark, and LPS or Class 2 on the label. Not more than 3 A"
@@ -12,54 +16,57 @@ Electronics,Inline fuse holder with 3 A fuse,1,Right after the power jack
 Circuit board parts,"Single-layer circuit board, 90 x 80 x 1.6 mm FR4",1,Make it yourself or order with scanner_gerbers.zip
 Circuit board parts,"R-78E5.0-1.0 converter, 5 V 1 A",1,PS1
 Circuit board parts,1N5819 Schottky diode,1,D1
-Circuit board parts,"100 uF 35 V electrolytic capacitor, 8 mm wide",3,"C1, C2, C3"
+Circuit board parts,"100 uF 35 V electrolytic capacitor, 8 mm wide",2,"C1, C3"
 Circuit board parts,100 nF ceramic capacitor,1,C4
-Circuit board parts,"10 k resistor, 1/4 W",6,"R1, R2, R3, R4, R6, R8"
+Circuit board parts,"10 k resistor, 1/4 W",5,"R1, R3, R4, R6, R8"
 Circuit board parts,"270 ohm resistor, 1/4 W",1,R5
+Circuit board parts,"100 ohm resistor, 1/4 W",1,R9
+Circuit board parts,"10 k trimmer, 25 turns, 3296W type",1,RV1. Sets the two-bond detector
 Circuit board parts,"33 k resistor, 1/4 W",1,R7
 Circuit board parts,"Female header, 1 x 22, 2.54 mm",2,Socket for the ESP32
-Circuit board parts,"Female header, 1 x 8, 2.54 mm",4,Sockets for the drivers
+Circuit board parts,"Female header, 1 x 8, 2.54 mm",4,Sockets for the DRV8825 and the TB6612FNG
 Circuit board parts,"Screw terminal, 2-way, 5.08 mm",2,"12 V in, stop button"
-Circuit board parts,"JST XH 4-pin connector, board part and plug",2,Motors
+Circuit board parts,"JST XH 4-pin connector, board part and plug",2,"Lift motor, two-bond detector"
+Circuit board parts,"JST XH 6-pin connector, board part and plug",2,N20 motors
 Circuit board parts,"JST XH 2-pin connector, board part and plug",2,Lever switches
 Circuit board parts,"JST XH 3-pin connector, board part and plug",1,Bond sensor
-Circuit board parts,"Wire link, insulated, 0.6 mm wire",5,W1 to W5
-Lift,"T8 x 2 lead screw, cut to 126.6 mm",1,"2 mm pitch, 2 mm per turn"
-Lift,T8 x 2 flanged brass nut,1,22 mm flange
-Lift,"Smooth steel rod, 8 mm x 125.8 mm",2,Lift guides
+Circuit board parts,"Wire link, insulated, 0.6 mm wire",11,"W1 to W5, L1 to L6"
+Lift,"T8 x 2 lead screw, cut to 135.6 mm",2,"One on each side. Must move 2 mm per turn. The common 8 mm type looks the same but does not work"
+Lift,T8 x 2 flanged brass nut,2,"22 mm flange, 2 mm per turn"
+Lift,"Smooth steel rod, 8 mm x 128.8 mm",2,Lift guides
 Lift,"LM8UU linear bearing, 8 x 15 x 24 mm",2,On the lift rods
-Lift,"608 ball bearing, 8 x 22 x 7 mm",1,Bottom of the lead screw
-Lift,"Shim ring, 8 x 12 x 1 mm",1,Lead screw
-"Rollers, shafts and bearings","Hardened steel shaft, 6 mm x 129.5 mm",1,Feed roller. Must be hardened
-"Rollers, shafts and bearings","Hardened steel shaft, 6 mm x 58 mm",1,Pickup roller. Must be hardened
-"Rollers, shafts and bearings","Steel rod, 6 mm x 129.5 mm",1,Upper exit roller
-"Rollers, shafts and bearings","Steel rod, 6 mm x 117 mm",1,Lower exit roller
-"Rollers, shafts and bearings","D-shaft, 6 mm with 0.5 mm flat, 115.3 mm",1,Separation roller
-"Rollers, shafts and bearings","Ball bearing 686, 6 x 13 x 5 mm",6,3 in each side plate
-"Rollers, shafts and bearings","One-way needle bearing HF0612, 6 x 10 x 12 mm",4,"2 in the feed roller, 2 in the pickup roller"
+Lift,"F688ZZ flanged ball bearing, 8 x 16 x 5 mm",2,Bottom of each lead screw
+Lift,"Shim ring, 8 x 12 x 0.5 mm",2,Lead screws
+"Rollers, shafts and bearings","Steel rod, 6 mm x 129.5 mm",1,Forward roller
+"Rollers, shafts and bearings","Steel rod, 6 mm x 58 mm",1,Pickup roller
+"Rollers, shafts and bearings","D-shaft, 6 mm with 0.5 mm flat, 50 mm",1,Lower roller
+"Rollers, shafts and bearings","Shaft coupler, 3 mm to 6 mm, 10 x 20 mm",1,Reverse motor to the lower roller
+"Rollers, shafts and bearings","Steel rod, 4 mm x 112.8 mm",1,Swing axle of the lower roller
+"Rollers, shafts and bearings","Steel rod, 4 mm x 17 mm",1,Loose pin for the rubber rings
+"Rollers, shafts and bearings","Ball bearing 686, 6 x 13 x 5 mm",3,"1 in each side plate, 1 on the lower roller"
 "Rollers, shafts and bearings","Paper-feed torque limiter, 6 mm bore, about 300 gf cm",1,Buy first and measure it. Sizes differ
-"Rollers, shafts and bearings","Compression spring, 4 mm wide, about 11 mm long",2,About 2 N when pressed to 9 mm
-"Rollers, shafts and bearings","Silicone tube 18 x 24 mm, cut 34 mm long",2,"Feed and pickup rollers, about 50 Shore A"
-"Rollers, shafts and bearings","Silicone tube 18 x 24 mm, cut 40 mm long",1,Separation roller
-"Rollers, shafts and bearings","Silicone tube 14 x 20 mm, cut 60 mm long",1,Upper exit roller
-"Rollers, shafts and bearings","Silicone tube 10 x 16 mm, cut 60 mm long",1,Lower exit roller
-"Belts and pulleys (GT2, 6 mm wide)","Closed belt, 200 mm",1,Feed motor to rollers
-"Belts and pulleys (GT2, 6 mm wide)","Closed belt, 110 mm",2,"1 lift, 1 pickup arm"
-"Belts and pulleys (GT2, 6 mm wide)","Pulley 20 teeth, 5 mm bore",2,On both motors
-"Belts and pulleys (GT2, 6 mm wide)","Pulley 20 teeth, 6 mm bore",3,"Exit roller, feed shaft, pickup shaft"
-"Belts and pulleys (GT2, 6 mm wide)","Pulley 20 teeth, 8 mm bore",1,Lead screw
-"Belts and pulleys (GT2, 6 mm wide)","Pulley 40 teeth, 6 mm bore",1,Feed shaft
-Screws and hardware,"M3 heat-set insert, 4 mm long, for 4 mm holes",17,
+"Rollers, shafts and bearings","Compression spring, 4 mm wide, about 15 mm long",2,About 2.5 N each when pressed to 11 mm. Softer ones hold back a second bond better
+"Rollers, shafts and bearings","Rubber O-ring, 22 x 2.5 mm, silicone or NBR",2,Push each bond out at the end
+"Rollers, shafts and bearings","Rubber O-ring, 17 x 3 mm, silicone or NBR",18,"Grip on the forward, pickup and lower rollers, 6 on each"
+"Belts and pulleys (GT2, 6 mm wide)","Closed belt, 200 mm",1,Forward motor to the forward roller
+"Belts and pulleys (GT2, 6 mm wide)","Closed belt, 140 mm",1,Pickup arm
+"Belts and pulleys (GT2, 6 mm wide)","Closed belt, 400 mm",1,"Lift. Turns both lead screws"
+"Belts and pulleys (GT2, 6 mm wide)","Pulley 20 teeth, 3 mm bore",1,Forward motor
+"Belts and pulleys (GT2, 6 mm wide)","Pulley 20 teeth, 5 mm bore",1,Lift motor
+"Belts and pulleys (GT2, 6 mm wide)","Pulley 20 teeth, 6 mm bore",2,"Forward shaft, pickup shaft"
+"Belts and pulleys (GT2, 6 mm wide)","Pulley 20 teeth, 8 mm bore",2,Lead screws
+"Belts and pulleys (GT2, 6 mm wide)","Pulley 40 teeth, 6 mm bore",1,Forward shaft
+Screws and hardware,"M3 heat-set insert, 4 mm long, for 4 mm holes",19,
 Screws and hardware,M3 x 6 cap screw,4,Circuit board. No longer than 6 mm
 Screws and hardware,M3 x 8 cap screw,6,"4 roller unit, 2 tray hinge"
-Screws and hardware,M3 x 10 cap screw,8,"4 rear panel, 4 feed motor"
+Screws and hardware,M3 x 10 cap screw,4,Rear panel
 Screws and hardware,M3 x 12 cap screw,3,Lift motor plate
-Screws and hardware,M3 x 16 cap screw,1,Belt guard
+Screws and hardware,M3 x 16 cap screw,3,"1 belt guard, 2 forward motor mount"
+Screws and hardware,M1.6 x 3 screw,2,Forward motor. Longer ones can damage its gears
 Screws and hardware,M3 x 8 countersunk screw,4,Lift motor
-Screws and hardware,M3 x 10 countersunk screw,6,Cover
-Screws and hardware,M3 x 12 countersunk screw,4,Paper guide
-Screws and hardware,"M3 x 10 set screw, no head",2,Stop the lift nut turning
-Screws and hardware,M3 washer,4,Feed motor
+Screws and hardware,M3 x 10 countersunk screw,8,Cover
+Screws and hardware,M3 x 12 countersunk screw,7,"4 paper guide, 3 exit bridge"
+Screws and hardware,"M3 x 10 set screw, no head",4,"Stop the lift nuts turning, 2 on each"
 Screws and hardware,M2 x 10 screw,4,Lever switches
 Screws and hardware,M5 x 55 bolt with lock nut and 2 washers,2,Phone stand hinges
 Screws and hardware,5 x 55 mm clevis pin with R-clip,2,Lock the phone stand
@@ -73,6 +80,9 @@ Screws and hardware,"Stick-on rubber foot, 16 x 6 mm",4,
 3D printed parts (PETG),Front side plate,1,"3 walls, 20 %"
 3D printed parts (PETG),Rear side plate,1,"3 walls, 20 %"
 3D printed parts (PETG),Paper guide,1,"3 walls, 20 %"
+3D printed parts (PETG),Exit bridge with light detector holder,1,"3 walls, 20 %"
+3D printed parts (PETG),Lower roller cradle,1,"3 walls, 20 %"
+3D printed parts (PETG),Forward motor mount,1,"3 walls, 20 %"
 3D printed parts (PETG),Pickup arm,1,"3 walls, 20 %"
 3D printed parts (PETG),Pickup belt guard,1,"3 walls, 20 %"
 3D printed parts (PETG),Finger comb,2,"1 normal, 1 wider. 3 walls, 20 %"
@@ -80,9 +90,9 @@ Screws and hardware,"Stick-on rubber foot, 16 x 6 mm",4,
 3D printed parts (PETG),Tray flap,1,"3 walls, 20 %"
 3D printed parts (PETG),Phone post,1,"5 walls, 40 %"
 3D printed parts (PETG),Phone tray,1,"6 walls, 50 %"
-3D printed parts (PETG),Roller hub,5,"Feed, pickup, separation, upper exit, lower exit. 4 walls, 40 %"
+3D printed parts (PETG),Roller hub,3,"Forward, pickup, lower. 4 walls, 40 %"
 Supplies,"Hook-up wire, rated 3 A or more",as needed,12 V side
-Supplies,Thin wire,as needed,"Motors, switches, sensor"
+Supplies,Thin wire,as needed,"Motors, switches, sensors"
 Supplies,"Heat-shrink sleeve, assorted",as needed,
 Supplies,"Cable ties, 2.5 mm wide",12,
 Supplies,Super glue,as needed,
